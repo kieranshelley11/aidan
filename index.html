@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Aidan Shelley — Term 3 & 4 Assessment Dashboard</title>
+<style>
+  :root{
+    --ink:#1B2A20;
+    --paper:#F7F4EC;
+    --paper-line:#E4DFCF;
+    --green:#0B4A2F;
+    --green-deep:#08331F;
+    --gold:#E7AC1E;
+    --gold-soft:#F6DFA0;
+    --muted:#6B6355;
+
+    --c-eng:#8B3A3A;
+    --c-geo:#2A6F77;
+    --c-his:#A56A3B;
+    --c-lan:#6B4C9A;
+    --c-mat:#2D4159;
+    --c-mus:#B5566B;
+    --c-pdh:#5C7A2E;
+    --c-sci:#2F63A6;
+    --c-tec:#5B6B73;
+    --c-art:#C4791E;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .band{
+    background:linear-gradient(120deg,var(--green) 0%, var(--green-deep) 60%);
+    padding:34px 28px 26px;
+    position:relative;
+    overflow:hidden;
+  }
+  .band::after{
+    content:"";
+    position:absolute;
+    left:-5%; right:-5%; bottom:-30px;
+    height:34px;
+    background:var(--gold);
+    transform:rotate(-1.2deg);
+    opacity:.9;
+  }
+  .eyebrow{
+    color:var(--gold-soft);
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    font-size:11px;
+    font-weight:700;
+    margin:0 0 8px;
+  }
+  h1{
+    margin:0;
+    color:#fff;
+    font-size:clamp(28px,4vw,42px);
+    font-weight:800;
+    letter-spacing:-.01em;
+    line-height:1.05;
+  }
+  h1 span{color:var(--gold);}
+  .sub{
+    color:#DCE7DE;
+    margin:10px 0 0;
+    font-size:14.5px;
+    max-width:640px;
+    line-height:1.5;
+  }
+
+  .wrap{max-width:1180px;margin:0 auto;padding:30px 24px 70px;}
+
+  .legend{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin:26px 0 30px;
+  }
+  .chip-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    background:#fff;
+    border:1px solid var(--paper-line);
+    border-radius:20px;
+    padding:6px 12px 6px 8px;
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+    color:var(--ink);
+    transition:transform .12s ease, box-shadow .12s ease, opacity .15s ease;
+  }
+  .chip-btn:hover{transform:translateY(-1px); box-shadow:0 3px 10px rgba(11,74,47,.12);}
+  .chip-btn.off{opacity:.32;}
+  .dot{width:10px;height:10px;border-radius:50%;flex:none;}
+
+  .terms{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:26px;
+  }
+  @media (max-width:820px){
+    .terms{grid-template-columns:1fr;}
+  }
+
+  .term-card{
+    background:#fff;
+    border:1px solid var(--paper-line);
+    border-radius:14px;
+    overflow:hidden;
+  }
+  .term-head{
+    background:var(--green);
+    color:#fff;
+    padding:16px 20px;
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+  }
+  .term-head h2{
+    margin:0;
+    font-size:20px;
+    letter-spacing:.02em;
+  }
+  .term-head .tag{
+    font-size:11px;
+    color:var(--gold-soft);
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    font-weight:700;
+  }
+
+  .week-row{
+    display:grid;
+    grid-template-columns:64px 1fr;
+    border-bottom:1px solid var(--paper-line);
+  }
+  .week-row:last-child{border-bottom:none;}
+  .week-num{
+    background:#FBF9F3;
+    border-right:1px solid var(--paper-line);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:12px 4px;
+    font-weight:800;
+    color:var(--green);
+  }
+  .week-num small{
+    display:block;
+    font-weight:600;
+    color:var(--muted);
+    font-size:9px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    margin-top:2px;
+  }
+  .week-body{
+    padding:10px 14px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    min-height:52px;
+    justify-content:center;
+  }
+  .week-body.empty::before{
+    content:"—";
+    color:#C9C3B4;
+    font-size:13px;
+  }
+  .task{
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    font-size:12.8px;
+    line-height:1.35;
+    transition:opacity .15s ease;
+  }
+  .task .dot{margin-top:4px;}
+  .task b{font-weight:700;}
+  .task .flag{
+    color:var(--muted);
+    font-size:10.5px;
+    font-style:italic;
+  }
+
+  .ongoing-block{
+    background:#FBF9F3;
+    border-top:2px dashed var(--paper-line);
+    padding:16px 20px 20px;
+  }
+  .ongoing-block h3{
+    margin:0 0 10px;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.14em;
+    color:var(--muted);
+  }
+  .ongoing-block .task{margin-bottom:8px;}
+
+  .note{
+    margin-top:30px;
+    background:#FFF8E7;
+    border:1px solid var(--gold-soft);
+    border-radius:10px;
+    padding:16px 18px;
+    font-size:12.8px;
+    color:#5A4A16;
+    line-height:1.55;
+  }
+  .note b{color:#3E3009;}
+
+  footer{
+    margin-top:34px;
+    font-size:11.5px;
+    color:var(--muted);
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+
+<div class="band">
+  <p class="eyebrow">Lisarow High School · Year 7 · 2026</p>
+  <h1>Aidan Shelley's <span>Term&nbsp;3 &amp; 4</span> Assessment Weeks</h1>
+  <p class="sub">Every assessment task listed in the Year 7 Assessment Booklet, laid out week by week so Aidan always knows what's coming up. Click a subject below to isolate it.</p>
+</div>
+
+<div class="wrap">
+
+  <div class="legend" id="legend">
+    <button class="chip-btn" data-subj="eng"><span class="dot" style="background:var(--c-eng)"></span>English</button>
+    <button class="chip-btn" data-subj="his"><span class="dot" style="background:var(--c-his)"></span>History</button>
+    <button class="chip-btn" data-subj="lan"><span class="dot" style="background:var(--c-lan)"></span>Language</button>
+    <button class="chip-btn" data-subj="mat"><span class="dot" style="background:var(--c-mat)"></span>Mathematics</button>
+    <button class="chip-btn" data-subj="mus"><span class="dot" style="background:var(--c-mus)"></span>Music</button>
+    <button class="chip-btn" data-subj="pdh"><span class="dot" style="background:var(--c-pdh)"></span>PD/Health/PE</button>
+    <button class="chip-btn" data-subj="sci"><span class="dot" style="background:var(--c-sci)"></span>Science</button>
+    <button class="chip-btn" data-subj="tec"><span class="dot" style="background:var(--c-tec)"></span>Technology</button>
+    <button class="chip-btn" data-subj="art"><span class="dot" style="background:var(--c-art)"></span>Visual Arts</button>
+  </div>
+
+  <div class="terms">
+
+    <!-- TERM 3 -->
+    <div class="term-card">
+      <div class="term-head">
+        <h2>Term 3</h2>
+        <span class="tag">10 weeks</span>
+      </div>
+      <div id="term3-weeks"></div>
+      <div class="ongoing-block">
+        <h3>Running all term</h3>
+        <div class="task" data-subj="his"><span class="dot" style="background:var(--c-his)"></span><span><b>History</b> — Source Analysis Booklet (Investigating the Ancient Past), 50%</span></div>
+        <div class="task" data-subj="pdh"><span class="dot" style="background:var(--c-pdh)"></span><span><b>PD/Health/PE</b> — Bookmark, 5% (ongoing) · Practical Composition Task (Team sports &amp; Striking Games), 25% (Terms 3 &amp; 4)</span></div>
+        <div class="task" data-subj="sci"><span class="dot" style="background:var(--c-sci)"></span><span><b>Science</b> — 4 Quizzes (in-class/homework), 10% total (Terms 1–4)</span></div>
+        <div class="task" data-subj="tec"><span class="dot" style="background:var(--c-tec)"></span><span><b>Technology Mandatory</b> — Design &amp; Production Folio + Design Project for this term's rotation, 40% / 60%</span></div>
+      </div>
+    </div>
+
+    <!-- TERM 4 -->
+    <div class="term-card">
+      <div class="term-head">
+        <h2>Term 4</h2>
+        <span class="tag">~11 weeks</span>
+      </div>
+      <div id="term4-weeks"></div>
+      <div class="ongoing-block">
+        <h3>Running all term</h3>
+        <div class="task" data-subj="pdh"><span class="dot" style="background:var(--c-pdh)"></span><span><b>PD/Health/PE</b> — Practical Composition Task (Team sports &amp; Striking Games), 25% (Terms 3 &amp; 4)</span></div>
+        <div class="task" data-subj="sci"><span class="dot" style="background:var(--c-sci)"></span><span><b>Science</b> — 4 Quizzes (in-class/homework), 10% total (Terms 1–4)</span></div>
+        <div class="task" data-subj="tec"><span class="dot" style="background:var(--c-tec)"></span><span><b>Technology Mandatory</b> — Design &amp; Production Folio + Design Project for this term's rotation, 40% / 60%</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="note">
+    <b>Worth checking with teachers:</b> the booklet prints a few due dates that fall outside a term's usual week range — English's Yearly Examination as "Term 4 Week 26", History's Historical Response as "Term 4 Week 28", Language's Creative Task as "Term 4 Week 29", and the Maths Indices/Angle Relationships test as "Term 4 Week 110". These are shown below exactly as printed (placed at the nearest sensible week for this dashboard) since it's not clear whether they're typos or a whole-year week count — worth confirming the exact week with each teacher closer to the time.
+  </div>
+
+  <footer>Built from Lisarow High School — Year 7 Assessment Policy &amp; Schedules, 2026</footer>
+</div>
+
+<script>
+const term3 = {
+  weeks: 10,
+  tasks: {
+    4:  [{s:'mat', t:'<b>Mathematics</b> — Test: Fractions, Decimals, Percentages', w:'25%'}],
+    6:  [{s:'pdh', t:'<b>PD/Health/PE</b> — Research Task: Balanced Lifestyle', w:'25%'}],
+    7:  [{s:'lan', t:'<b>Language</b> — Topic Test: My Hobbies', w:'25%'}],
+    9:  [
+          {s:'eng', t:'<b>English</b> — Critical Response', w:'25%'},
+          {s:'sci', t:'<b>Science</b> — Depth Study Report', w:'30%'}
+        ],
+    10: [
+          {s:'mus', t:'<b>Music</b> — Aural Skills/Musicology: Film Music', w:'20%'},
+          {s:'art', t:'<b>Visual Arts</b> — In-Class Artwork Analysis + Practical Submission', w:'30%'}
+        ]
+  }
+};
+
+const term4 = {
+  weeks: 11,
+  tasks: {
+    1:  [{s:'mat', t:'<b>Mathematics</b> — Test: Indices, Angle Relationships', w:'25%', flag:'printed as "Week 110" in booklet'}],
+    6:  [{s:'eng', t:'<b>English</b> — Yearly Examination', w:'25%', flag:'printed as "Week 26" in booklet'}],
+    8:  [{s:'his', t:'<b>History</b> — Historical Response: The Mediterranean World', w:'50%', flag:'printed as "Week 28" in booklet'}],
+    9:  [{s:'lan', t:'<b>Language</b> — Creative Task: Food, Festivals and Fairytales!', w:'25%', flag:'printed as "Week 29" in booklet'}]
+  }
+};
+
+function buildTerm(containerId, term){
+  const el = document.getElementById(containerId);
+  let html = '';
+  for(let w=1; w<=term.weeks; w++){
+    const items = term.tasks[w];
+    html += `<div class="week-row"><div class="week-num">${w}<small>Wk</small></div>`;
+    if(items && items.length){
+      html += `<div class="week-body">`;
+      items.forEach(it=>{
+        html += `<div class="task" data-subj="${it.s}"><span class="dot" style="background:var(--c-${it.s})"></span><span>${it.t} — ${it.w}${it.flag ? ` <span class="flag">(${it.flag})</span>` : ''}</span></div>`;
+      });
+      html += `</div>`;
+    } else {
+      html += `<div class="week-body empty"></div>`;
+    }
+    html += `</div>`;
+  }
+  el.innerHTML = html;
+}
+
+buildTerm('term3-weeks', term3);
+buildTerm('term4-weeks', term4);
+
+// Filter interactivity
+const legend = document.getElementById('legend');
+let active = null;
+legend.addEventListener('click', (e)=>{
+  const btn = e.target.closest('.chip-btn');
+  if(!btn) return;
+  const subj = btn.dataset.subj;
+  active = (active === subj) ? null : subj;
+
+  document.querySelectorAll('.chip-btn').forEach(b=>{
+    b.classList.toggle('off', active && b.dataset.subj !== active);
+  });
+  document.querySelectorAll('.task').forEach(t=>{
+    if(!active){
+      t.style.opacity = '1';
+    } else {
+      t.style.opacity = (t.dataset.subj === active) ? '1' : '0.15';
+    }
+  });
+});
+</script>
+
+</body>
+</html>
